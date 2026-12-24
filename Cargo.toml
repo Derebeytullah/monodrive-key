@@ -10,21 +10,21 @@ categories = ["authentication", "cryptography", "gui"]
 publish = false
 
 [dependencies]
-eframe = { version = "0.36", default-features = false, features = ["glow", "x11", "default_fonts"] }
-rusqlite = { version = "0.40", features = ["bundled"] }
-argon2 = "0.5"
-chacha20poly1305 = "0.10"
+eframe = { version = "0.38", default-features = false, features = ["glow", "x11", "default_fonts"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+argon2 = "0.6"
+chacha20poly1305 = "0.11"
 zeroize = "1"
-rand = "0.8"
+rand = "0.10"
 arboard = "3"
 directories = "6"
 image = { version = "0.25", default-features = false, features = ["png"] }
 interprocess = "2"
-sha2 = "0.10"
+sha2 = "0.11"
 winit = { version = "0.30", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
