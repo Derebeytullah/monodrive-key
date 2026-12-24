@@ -1,6 +1,6 @@
+use rand::Rng;
 use rand::rngs::OsRng;
 use rand::seq::SliceRandom;
-use rand::Rng;
 use zeroize::Zeroizing;
 
 const LOWER: &[u8] = b"abcdefghijkmnopqrstuvwxyz";
@@ -19,17 +19,31 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Self { length: 20, lower: true, upper: true, digits: true, symbols: true }
+        Self {
+            length: 20,
+            lower: true,
+            upper: true,
+            digits: true,
+            symbols: true,
+        }
     }
 }
 
 /// Generates a password that contains at least one character from every enabled class.
 pub fn generate(opts: Options) -> Zeroizing<String> {
     let mut classes: Vec<&[u8]> = Vec::new();
-    if opts.lower { classes.push(LOWER); }
-    if opts.upper { classes.push(UPPER); }
-    if opts.digits { classes.push(DIGITS); }
-    if opts.symbols { classes.push(SYMBOLS); }
+    if opts.lower {
+        classes.push(LOWER);
+    }
+    if opts.upper {
+        classes.push(UPPER);
+    }
+    if opts.digits {
+        classes.push(DIGITS);
+    }
+    if opts.symbols {
+        classes.push(SYMBOLS);
+    }
     if classes.is_empty() {
         classes.push(LOWER);
     }
@@ -54,7 +68,10 @@ mod tests {
 
     #[test]
     fn respects_length_and_classes() {
-        let opts = Options { length: 32, ..Default::default() };
+        let opts = Options {
+            length: 32,
+            ..Default::default()
+        };
         for _ in 0..50 {
             let p = generate(opts);
             assert_eq!(p.len(), 32);
@@ -67,7 +84,13 @@ mod tests {
 
     #[test]
     fn digits_only() {
-        let p = generate(Options { length: 8, lower: false, upper: false, digits: true, symbols: false });
+        let p = generate(Options {
+            length: 8,
+            lower: false,
+            upper: false,
+            digits: true,
+            symbols: false,
+        });
         assert!(p.bytes().all(|b| DIGITS.contains(&b)));
     }
 }

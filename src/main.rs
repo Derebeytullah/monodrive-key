@@ -21,7 +21,11 @@ fn vault_path() -> PathBuf {
 
 fn icon() -> egui::IconData {
     let img = image::load_from_memory(ui::LOGO_PNG).expect("logo").to_rgba8();
-    egui::IconData { width: img.width(), height: img.height(), rgba: img.into_raw() }
+    egui::IconData {
+        width: img.width(),
+        height: img.height(),
+        rgba: img.into_raw(),
+    }
 }
 
 fn main() -> eframe::Result {

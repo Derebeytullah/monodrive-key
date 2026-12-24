@@ -100,50 +100,71 @@ impl App {
         let avatar = egui::Rect::from_center_size(egui::pos2(rect.left() + 26.0, rect.top() + 26.0), vec2(30.0, 30.0));
         ui.painter().rect_filled(avatar, CornerRadius::same(7), BORDER);
         let letter: String = entry.name.chars().next().unwrap_or('?').to_uppercase().collect();
-        ui.painter().text(avatar.center(), Align2::CENTER_CENTER, letter, FontId::proportional(14.0), FG);
+        ui.painter().text(
+            avatar.center(),
+            Align2::CENTER_CENTER,
+            letter,
+            FontId::proportional(14.0),
+            FG,
+        );
 
         let content = egui::Rect::from_min_max(
             egui::pos2(avatar.right() + 10.0, rect.top() + 8.0),
             egui::pos2(rect.right() - 8.0, rect.bottom() - 8.0),
         );
-        ui.scope_builder(UiBuilder::new().max_rect(content).layout(Layout::top_down(Align::Min)), |ui| {
-            ui.horizontal(|ui| {
-                ui.set_height(36.0);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 1.0;
-                    ui.add_space(1.0);
-                    ui.add(egui::Label::new(RichText::new(&entry.name).strong()).truncate().selectable(false));
-                    let user = if entry.username.is_empty() { "—" } else { entry.username.as_str() };
-                    ui.add(egui::Label::new(widgets::muted(user).size(12.0)).truncate().selectable(false));
-                });
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = 0.0;
-                    if widgets::icon_button(ui, "✏", "Düzenle").clicked() {
-                        action = Some(RowAction::Edit(entry.id));
-                    }
-                    let eye = if revealed.is_some() { "Gizle" } else { "Göster" };
-                    if widgets::icon_button(ui, "👁", eye).clicked() {
-                        action = Some(RowAction::Reveal(entry.id));
-                    }
-                    if widgets::icon_button(ui, "🗐", "Kopyala").clicked() {
-                        action = Some(RowAction::Copy(entry.id));
-                    }
-                });
-            });
-            if let Some(r) = revealed {
-                let left = r.until.saturating_duration_since(Instant::now()).as_secs() + 1;
+        ui.scope_builder(
+            UiBuilder::new().max_rect(content).layout(Layout::top_down(Align::Min)),
+            |ui| {
                 ui.horizontal(|ui| {
-                    ui.add(
-                        egui::Label::new(RichText::new(r.secret.as_str()).monospace().color(FG))
-                            .truncate()
-                            .selectable(false),
-                    );
+                    ui.set_height(36.0);
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 1.0;
+                        ui.add_space(1.0);
+                        ui.add(
+                            egui::Label::new(RichText::new(&entry.name).strong())
+                                .truncate()
+                                .selectable(false),
+                        );
+                        let user = if entry.username.is_empty() {
+                            "—"
+                        } else {
+                            entry.username.as_str()
+                        };
+                        ui.add(
+                            egui::Label::new(widgets::muted(user).size(12.0))
+                                .truncate()
+                                .selectable(false),
+                        );
+                    });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.label(RichText::new(format!("{left} sn")).size(11.0).color(SUBTLE));
+                        ui.spacing_mut().item_spacing.x = 0.0;
+                        if widgets::icon_button(ui, "✏", "Düzenle").clicked() {
+                            action = Some(RowAction::Edit(entry.id));
+                        }
+                        let eye = if revealed.is_some() { "Gizle" } else { "Göster" };
+                        if widgets::icon_button(ui, "👁", eye).clicked() {
+                            action = Some(RowAction::Reveal(entry.id));
+                        }
+                        if widgets::icon_button(ui, "🗐", "Kopyala").clicked() {
+                            action = Some(RowAction::Copy(entry.id));
+                        }
                     });
                 });
-            }
-        });
+                if let Some(r) = revealed {
+                    let left = r.until.saturating_duration_since(Instant::now()).as_secs() + 1;
+                    ui.horizontal(|ui| {
+                        ui.add(
+                            egui::Label::new(RichText::new(r.secret.as_str()).monospace().color(FG))
+                                .truncate()
+                                .selectable(false),
+                        );
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.label(RichText::new(format!("{left} sn")).size(11.0).color(SUBTLE));
+                        });
+                    });
+                }
+            },
+        );
         action
     }
 }

@@ -8,8 +8,8 @@ use crate::crypto::{self, Key};
 use crate::db::{EntryMeta, Vault};
 use crate::platform;
 use eframe::egui::{
-    self, Align, Color32, CornerRadius, Id, Layout, RichText, Sense, Stroke, StrokeKind,
-    TextureHandle, UiBuilder, ViewportCommand, vec2,
+    self, Align, Color32, CornerRadius, Id, Layout, RichText, Sense, Stroke, StrokeKind, TextureHandle, UiBuilder,
+    ViewportCommand, vec2,
 };
 use sha2::{Digest, Sha256};
 use std::sync::mpsc::Receiver;
@@ -55,7 +55,9 @@ impl ClipGuard {
         if self.clipboard.is_none() {
             self.clipboard = arboard::Clipboard::new().ok();
         }
-        let Some(cb) = self.clipboard.as_mut() else { return false };
+        let Some(cb) = self.clipboard.as_mut() else {
+            return false;
+        };
         if cb.set_text(text.to_owned()).is_err() {
             return false;
         }
@@ -127,7 +129,10 @@ impl App {
             search: String::new(),
             entries: Vec::new(),
             revealed: None,
-            clip: ClipGuard { clipboard: None, pending: None },
+            clip: ClipGuard {
+                clipboard: None,
+                pending: None,
+            },
             toast: None,
             ipc,
             logo,
@@ -146,7 +151,11 @@ impl App {
     }
 
     fn toast(&mut self, text: impl Into<String>, error: bool) {
-        self.toast = Some(Toast { text: text.into(), error, until: Instant::now() + TOAST_TTL });
+        self.toast = Some(Toast {
+            text: text.into(),
+            error,
+            until: Instant::now() + TOAST_TTL,
+        });
     }
 
     fn unlocked(&mut self, key: Key) {
@@ -195,7 +204,10 @@ impl App {
                 std::thread::sleep(CLIPBOARD_TTL + Duration::from_millis(100));
                 ctx.request_repaint();
             });
-            self.toast(format!("Kopyalandı · {} sn sonra silinecek", CLIPBOARD_TTL.as_secs()), false);
+            self.toast(
+                format!("Kopyalandı · {} sn sonra silinecek", CLIPBOARD_TTL.as_secs()),
+                false,
+            );
         } else {
             self.toast("Panoya erişilemedi", true);
         }
@@ -207,7 +219,11 @@ impl App {
             return;
         }
         if let Some(secret) = self.decrypt_secret(id) {
-            self.revealed = Some(Revealed { id, secret, until: Instant::now() + REVEAL_TTL });
+            self.revealed = Some(Revealed {
+                id,
+                secret,
+                until: Instant::now() + REVEAL_TTL,
+            });
         }
     }
 
@@ -282,23 +298,29 @@ impl App {
         if resp.drag_started() {
             ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
         }
-        ui.scope_builder(UiBuilder::new().max_rect(rect).layout(Layout::left_to_right(Align::Center)), |ui| {
-            ui.add(egui::Image::new(&self.logo).fit_to_exact_size(vec2(24.0, 24.0)));
-            ui.add_space(2.0);
-            ui.label(RichText::new("monodrive key").strong().size(14.5));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                if widgets::icon_button(ui, "✖", "Kapat (Esc)").clicked() {
-                    self.dismiss(ui.ctx());
-                }
-                if self.key.is_some() && widgets::icon_button(ui, "🔒", "Kilitle (Ctrl+L)").clicked() {
-                    self.lock();
-                }
-            });
-        });
+        ui.scope_builder(
+            UiBuilder::new()
+                .max_rect(rect)
+                .layout(Layout::left_to_right(Align::Center)),
+            |ui| {
+                ui.add(egui::Image::new(&self.logo).fit_to_exact_size(vec2(24.0, 24.0)));
+                ui.add_space(2.0);
+                ui.label(RichText::new("monodrive key").strong().size(14.5));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    if widgets::icon_button(ui, "✖", "Kapat (Esc)").clicked() {
+                        self.dismiss(ui.ctx());
+                    }
+                    if self.key.is_some() && widgets::icon_button(ui, "🔒", "Kilitle (Ctrl+L)").clicked() {
+                        self.lock();
+                    }
+                });
+            },
+        );
         ui.add_space(6.0);
         let y = ui.cursor().top();
-        ui.painter().hline(rect.x_range().expand(16.0), y, Stroke::new(1.0, BORDER));
+        ui.painter()
+            .hline(rect.x_range().expand(16.0), y, Stroke::new(1.0, BORDER));
         ui.add_space(12.0);
     }
 
@@ -314,7 +336,12 @@ impl App {
                     .stroke(Stroke::new(1.0, if toast.error { DESTRUCTIVE } else { INPUT_BORDER }))
                     .corner_radius(CornerRadius::same(RADIUS))
                     .inner_margin(egui::Margin::symmetric(14, 9))
-                    .shadow(egui::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(120) })
+                    .shadow(egui::Shadow {
+                        offset: [0, 4],
+                        blur: 16,
+                        spread: 0,
+                        color: Color32::from_black_alpha(120),
+                    })
                     .show(ui, |ui| {
                         let icon = if toast.error { "⚠" } else { "✔" };
                         let color = if toast.error { DESTRUCTIVE } else { SUCCESS };

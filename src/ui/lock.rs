@@ -96,7 +96,13 @@ impl App {
         ui.add_space(8.0);
 
         let clicked = ui
-            .add_enabled_ui(!busy, |ui| widgets::wide_button(ui, if busy { "Oluşturuluyor…" } else { "Kasayı oluştur" }, Variant::Primary))
+            .add_enabled_ui(!busy, |ui| {
+                widgets::wide_button(
+                    ui,
+                    if busy { "Oluşturuluyor…" } else { "Kasayı oluştur" },
+                    Variant::Primary,
+                )
+            })
             .inner
             .clicked();
 
@@ -124,7 +130,9 @@ impl App {
     }
 
     fn unlock_ui(&mut self, ui: &mut egui::Ui) {
-        let Screen::Locked(state) = &mut self.screen else { return };
+        let Screen::Locked(state) = &mut self.screen else {
+            return;
+        };
 
         if state.job.as_ref().is_some_and(|j| j.is_finished()) {
             match state.job.take().unwrap().join().expect("kdf thread") {
@@ -177,7 +185,9 @@ impl App {
             .clicked();
 
         if (clicked || enter) && enabled && !state.pin.is_empty() {
-            let Ok(Some((salt, verifier))) = self.vault.credentials() else { return };
+            let Ok(Some((salt, verifier))) = self.vault.credentials() else {
+                return;
+            };
             let pin = state.pin.clone();
             let ctx = ui.ctx().clone();
             state.job = Some(std::thread::spawn(move || {

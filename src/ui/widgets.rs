@@ -1,9 +1,7 @@
 //! Small shadcn-flavoured widgets on top of egui primitives.
 
 use super::theme::*;
-use eframe::egui::{
-    self, Button, Color32, CornerRadius, Margin, Response, RichText, Stroke, TextEdit, Ui, Vec2,
-};
+use eframe::egui::{self, Button, Color32, CornerRadius, Margin, Response, RichText, Stroke, TextEdit, Ui, Vec2};
 
 pub enum Variant {
     Primary,

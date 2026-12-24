@@ -73,7 +73,11 @@ impl App {
             if widgets::icon_button(ui, "⏴", "Geri (Esc)").clicked() {
                 outcome = Outcome::Cancel;
             }
-            ui.label(RichText::new(if editing { "Kaydı düzenle" } else { "Yeni kayıt" }).strong().size(15.0));
+            ui.label(
+                RichText::new(if editing { "Kaydı düzenle" } else { "Yeni kayıt" })
+                    .strong()
+                    .size(15.0),
+            );
         });
         ui.add_space(6.0);
 
@@ -98,7 +102,11 @@ impl App {
                 widgets::label(ui, "Şifre");
                 ui.horizontal(|ui| {
                     let w = ui.available_width() - 36.0;
-                    let hint = if editing { "Değiştirmek istemiyorsan boş bırak" } else { "Şifre" };
+                    let hint = if editing {
+                        "Değiştirmek istemiyorsan boş bırak"
+                    } else {
+                        "Şifre"
+                    };
                     ui.allocate_ui(egui::vec2(w, 34.0), |ui| {
                         widgets::input(ui, &mut state.password, hint, true);
                     });
@@ -138,7 +146,11 @@ impl App {
                 });
                 return;
             }
-            if editing && widgets::button(ui, "Sil", Variant::Ghost).on_hover_text("Kaydı sil").clicked() {
+            if editing
+                && widgets::button(ui, "Sil", Variant::Ghost)
+                    .on_hover_text("Kaydı sil")
+                    .clicked()
+            {
                 state.confirm_delete = true;
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -170,7 +182,9 @@ impl App {
     }
 
     fn save_entry(&mut self) {
-        let (Screen::Edit(state), Some(key)) = (&mut self.screen, self.key.as_ref()) else { return };
+        let (Screen::Edit(state), Some(key)) = (&mut self.screen, self.key.as_ref()) else {
+            return;
+        };
         let name = state.name.trim();
         if name.is_empty() {
             state.error = Some("Ad boş olamaz.".into());
@@ -188,7 +202,12 @@ impl App {
             Some(id) => self.vault.update(id, name, username, secret, notes),
             None => self
                 .vault
-                .insert(NewEntry { name, username, secret: secret.unwrap_or_default(), notes })
+                .insert(NewEntry {
+                    name,
+                    username,
+                    secret: secret.unwrap_or_default(),
+                    notes,
+                })
                 .map(|_| ()),
         };
         match result {
@@ -201,7 +220,9 @@ impl App {
     }
 
     fn delete_entry(&mut self) {
-        let Screen::Edit(EditState { id: Some(id), .. }) = self.screen else { return };
+        let Screen::Edit(EditState { id: Some(id), .. }) = self.screen else {
+            return;
+        };
         match self.vault.delete(id) {
             Ok(()) => {
                 self.back_to_list();
@@ -218,17 +239,20 @@ fn generator_panel(ui: &mut egui::Ui, state: &mut EditState) {
         ui.horizontal(|ui| {
             let w = ui.available_width() - 36.0;
             ui.allocate_ui(egui::vec2(w, 28.0), |ui| {
-                ui.add(
-                    egui::Label::new(RichText::new(state.gen_preview.as_str()).monospace().size(13.5))
-                        .truncate(),
-                );
+                ui.add(egui::Label::new(RichText::new(state.gen_preview.as_str()).monospace().size(13.5)).truncate());
             });
             if widgets::icon_button(ui, "⟳", "Yeniden üret").clicked() {
                 state.gen_preview = generator::generate(state.gen_opts);
             }
         });
 
-        let before = (state.gen_opts.length, state.gen_opts.lower, state.gen_opts.upper, state.gen_opts.digits, state.gen_opts.symbols);
+        let before = (
+            state.gen_opts.length,
+            state.gen_opts.lower,
+            state.gen_opts.upper,
+            state.gen_opts.digits,
+            state.gen_opts.symbols,
+        );
         ui.horizontal(|ui| {
             ui.label(widgets::muted("Uzunluk").size(12.5));
             ui.spacing_mut().slider_width = ui.available_width() - 50.0;
@@ -240,7 +264,13 @@ fn generator_panel(ui: &mut egui::Ui, state: &mut EditState) {
             ui.checkbox(&mut state.gen_opts.digits, "0-9");
             ui.checkbox(&mut state.gen_opts.symbols, "!@#");
         });
-        let after = (state.gen_opts.length, state.gen_opts.lower, state.gen_opts.upper, state.gen_opts.digits, state.gen_opts.symbols);
+        let after = (
+            state.gen_opts.length,
+            state.gen_opts.lower,
+            state.gen_opts.upper,
+            state.gen_opts.digits,
+            state.gen_opts.symbols,
+        );
         if before != after {
             state.gen_preview = generator::generate(state.gen_opts);
         }

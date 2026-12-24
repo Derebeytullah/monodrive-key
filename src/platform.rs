@@ -23,7 +23,12 @@ fn work_area(_window: &Window) -> Option<(i32, i32, i32, i32)> {
     use windows_sys::Win32::Foundation::RECT;
     use windows_sys::Win32::UI::WindowsAndMessaging::{SPI_GETWORKAREA, SystemParametersInfoW};
 
-    let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    let mut r = RECT {
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+    };
     // SAFETY: SPI_GETWORKAREA writes a RECT into the provided pointer.
     let ok = unsafe { SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut r as *mut RECT).cast(), 0) };
     (ok != 0).then(|| (r.left, r.top, r.right - r.left, r.bottom - r.top))

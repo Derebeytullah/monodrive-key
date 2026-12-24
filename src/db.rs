@@ -147,7 +147,12 @@ mod tests {
     use super::*;
 
     fn entry<'a>(name: &'a str, username: &'a str) -> NewEntry<'a> {
-        NewEntry { name, username, secret: vec![1, 2, 3], notes: None }
+        NewEntry {
+            name,
+            username,
+            secret: vec![1, 2, 3],
+            notes: None,
+        }
     }
 
     #[test]
