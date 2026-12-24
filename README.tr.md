@@ -1,5 +1,7 @@
 # monodrive key
 
+[English](README.md)
+
 Kısayolla ekranın sağ alt köşesinde açılan, PIN korumalı, hafif bir şifre yöneticisi.
 Rust + eframe (glow) + SQLite. Linux ve Windows'ta çalışır.
 
@@ -11,6 +13,21 @@ Rust + eframe (glow) + SQLite. Linux ve Windows'ta çalışır.
 - Şifre üretici (uzunluk, A-Z / a-z / 0-9 / sembol)
 - Panoya kopyalama: 30 sn sonra pano otomatik temizlenir
 - Göster: şifre 10 sn görünür, sonra bellekten silinir
+
+## İndirme
+
+Her sürümün hazır derlenmiş dosyaları [Releases](../../releases) sayfasında:
+
+| Platform | Dosya |
+|---|---|
+| Linux x86_64 | `monodrive-key-<sürüm>-linux-x86_64.tar.gz` |
+| Windows x86_64 | `monodrive-key-<sürüm>-windows-x86_64.zip` |
+
+İndirmeyi doğrulamak için her sürümde bir `SHA256SUMS.txt` dosyası bulunur:
+
+```sh
+sha256sum -c SHA256SUMS.txt --ignore-missing
+```
 
 ## Güvenlik
 
@@ -29,6 +46,8 @@ Veritabanı konumu:
 
 > PIN'i unutursan veriler kurtarılamaz. Yedek için `vault.db` dosyasını kopyalaman yeterli.
 
+Bir güvenlik açığı bulduysan herkese açık issue açmadan önce [SECURITY.md](SECURITY.md) dosyasını oku.
+
 ## Derleme
 
 ```sh
@@ -37,6 +56,12 @@ cargo build --release
 
 Çıktı: `target/release/monodrive-key` (Windows'ta `monodrive-key.exe`). SQLite binary'nin içine
 gömülüdür, ek DLL gerekmez.
+
+Linux'ta derleme için Wayland ve xkbcommon başlık dosyaları gerekir, örn. Debian/Ubuntu'da:
+
+```sh
+sudo apt install pkg-config libwayland-dev libxkbcommon-dev
+```
 
 ## Kurulum ve kısayol
 
@@ -77,3 +102,11 @@ Wayland oturumunda pencere sağ alt köşeye konumlanabilsin diye uygulama XWayl
 
 `assets/logo.png` (arayüz ve pencere ikonu) ve `assets/logo.ico` (Windows exe ikonu) dosyalarını
 kendi logonla değiştirip yeniden derle. PNG için 256×256 yeterli.
+
+## Katkı
+
+[CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak. Sürüm çıkarma adımları [RELEASING.md](RELEASING.md) içinde.
+
+## Lisans
+
+[MIT](LICENSE)
