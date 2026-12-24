@@ -49,7 +49,8 @@ impl App {
         ui.add_space(40.0);
         ui.vertical_centered(|ui| {
             ui.add(egui::Image::new(&self.logo).fit_to_exact_size(vec2(64.0, 64.0)));
-            ui.add_space(12.0);
+            ui.label(widgets::muted(concat!("v", env!("CARGO_PKG_VERSION"))).size(11.0));
+            ui.add_space(8.0);
         });
         match &self.screen {
             Screen::Setup(_) => self.setup_ui(ui),
